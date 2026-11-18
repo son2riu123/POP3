@@ -2,6 +2,9 @@
 
 pop3/
 ├── client/                     
+│   ├── Pop3ClientCli.h
+│   ├── Pop3ClientCli.cpp
+│   ├── main.cpp
 │   └── readme
 │
 ├── common/                 thư viện chung 
@@ -19,7 +22,9 @@ pop3/
 │   │   ├── tcpserver.h
 │   │   ├── tcpserver.cpp
 │   │   ├── serverconfig.h
-│   │   └── serverconfig.cpp
+│   │   ├── serverconfig.cpp
+│   │   ├── session.h
+│   │   └── session.cpp
 │   │
 │   ├── socket.h
 │   ├── socket.cpp
@@ -27,8 +32,11 @@ pop3/
 │   └── tcpsocket.cpp
 │
 ├── server/
-│   ├── session.h
-│   ├── session.cpp
+│   ├── Pop3ServerTcp.h
+│   ├── Pop3ServerTcp.cpp
+│   ├── Pop3ServerCli.h
+│   ├── Pop3ServerCli.cpp
+│   ├── main.cpp
 │   └── readme
 │
 └── data/
@@ -36,7 +44,9 @@ pop3/
 
  
 
-câu lệnh biên dịch  - sẽ tạo file .bat để chạy  cho nhanh sau và phù hợp từng máy
+câu lệnh biên dịch - sẽ tạo file .bat để chạy cho nhanh sau và phù hợp từng máy
+
+### 1. Biên dịch SERVER (PowerShell):
 
 g++ -std=c++14 `
   common/socket.cpp `
@@ -45,7 +55,7 @@ g++ -std=c++14 `
   common/server/tcpserversocket.cpp `
   common/server/serverconfig.cpp `
   common/server/tcpserver.cpp `
-  server/session.cpp `
+  common/server/session.cpp `
   server/Pop3ServerTcp.cpp `
   server/Pop3ServerCli.cpp `
   server/main.cpp `
@@ -53,5 +63,19 @@ g++ -std=c++14 `
   -lws2_32 `
   -o pop3_server.exe
 
-  - công cụ kiểm tra : netcat 
+### 2. Biên dịch CLIENT (PowerShell):
+
+g++ -std=c++14 `
+  common/socket.cpp `
+  common/tcpsocket.cpp `
+  common/cli/cli.cpp `
+  common/client/tcpclient.cpp `
+  client/Pop3ClientCli.cpp `
+  client/main.cpp `
+  -Icommon -Icommon/cli -Icommon/client -Iclient `
+  -lws2_32 `
+  -o pop3_client.exe
+
+---
+- công cụ kiểm tra : netcat 
   nc IP PORT 
