@@ -7,7 +7,7 @@ POP3ServerCLI::POP3ServerCLI() : CmdLineInterface("server> ")
 {
     cout << "Simple POP3 Server v3.0" << endl;
 
-    pop3 = new POP3PServerTCP(); // 1. Tạo object POP3TCPServer gán vào con trỏ echo
+    pop3 = new POP3ServerTCP(); // 1. Tạo object POP3TCPServer gán vào con trỏ echo
     initCmd();                   // 2. Gọi initCmd()
 }
 

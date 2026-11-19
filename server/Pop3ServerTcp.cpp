@@ -1,11 +1,11 @@
 #include <iostream>
 #include "Pop3ServerTcp.h"
 
-POP3PServerTCP::POP3PServerTCP(unsigned short port) : TCPServer(port) {
+POP3ServerTCP::POP3ServerTCP(unsigned short port) : TCPServer(port) {
     // constructor
 }
 
-POP3PServerTCP::~POP3PServerTCP(){
+POP3ServerTCP::~POP3ServerTCP(){
      if (this->conf != nullptr) {
         delete this->conf;
         this->conf = nullptr;
@@ -13,12 +13,12 @@ POP3PServerTCP::~POP3PServerTCP(){
 }
 
 // 2. configServer đặt ở đây:
-bool POP3PServerTCP::configServer() {
+bool POP3ServerTCP::configServer() {
     return true;
 }
 
 
-void POP3PServerTCP::startNewSession(TcpSocket slave) {
+void POP3ServerTCP::startNewSession(TcpSocket slave) {
     int r;
     bool connected = true;
     while (connected) {
@@ -30,7 +30,7 @@ void POP3PServerTCP::startNewSession(TcpSocket slave) {
     slave.close();
 }
 
-int POP3PServerTCP::doEcho(TcpSocket &slave) {   // test
+int POP3ServerTCP::doEcho(TcpSocket &slave) {   // test
     char buf[256];
     int byte_recv;
     try {

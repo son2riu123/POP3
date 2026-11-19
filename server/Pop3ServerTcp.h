@@ -3,11 +3,11 @@
 
 #include "server/tcpserver.h"
 
-class POP3PServerTCP : public TCPServer
+class POP3ServerTCP : public TCPServer
 {
 public:
-    POP3PServerTCP(unsigned short port = 21);
-    ~POP3PServerTCP();
+    POP3ServerTCP(unsigned short port = 21);
+    ~POP3ServerTCP();
     bool configServer();
 
 protected:

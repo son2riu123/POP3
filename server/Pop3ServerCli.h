@@ -16,7 +16,7 @@ public:
     ~POP3ServerCLI();
 
 private:
-    POP3PServerTCP* pop3;
+    POP3ServerTCP* pop3;
 protected:
     virtual void initCmd();
 private:

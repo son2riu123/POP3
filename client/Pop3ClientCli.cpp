@@ -18,10 +18,10 @@ POP3ClientCLI::~POP3ClientCLI()
 void POP3ClientCLI::initCmd()
 {
     addCmd("login", CLI_CAST(&POP3ClientCLI::doLogin));
-    addCmd("get",   CLI_CAST(&POP3ClientCLI::doGet));
-    addCmd("read",  CLI_CAST(&POP3ClientCLI::doRead));
-    addCmd("quit",  CLI_CAST(&POP3ClientCLI::doQuit));
-    addCmd("help",  CLI_CAST(&POP3ClientCLI::doHelp));
+    addCmd("get", CLI_CAST(&POP3ClientCLI::doGet));
+    addCmd("read", CLI_CAST(&POP3ClientCLI::doRead));
+    addCmd("quit", CLI_CAST(&POP3ClientCLI::doQuit));
+    addCmd("help", CLI_CAST(&POP3ClientCLI::doHelp));
 }
 
 void POP3ClientCLI::doLogin(string cmd_argv[], int cmd_argc)
@@ -32,15 +32,6 @@ void POP3ClientCLI::doLogin(string cmd_argv[], int cmd_argc)
         string user = cmd_argv[2];
         string pass = cmd_argv[3];
         cout << "[*] Dang ket noi toi " << ip << ":21 va dang nhap user '" << user << "'..." << endl;
-        // Se ket noi qua manager o buoc tiep theo
-    }
-    else if (cmd_argc == 5)
-    {
-        string ip = cmd_argv[1];
-        string port = cmd_argv[2];
-        string user = cmd_argv[3];
-        string pass = cmd_argv[4];
-        cout << "[*] Dang ket noi toi " << ip << ":" << port << " va dang nhap user '" << user << "'..." << endl;
         // Se ket noi qua manager o buoc tiep theo
     }
     else
