@@ -1,0 +1,29 @@
+#ifndef MAILBOX_MANAGER_H_
+#define MAILBOX_MANAGER_H_
+
+#include <string>
+#include <vector>
+#include <set>
+#include "../common/protocol.h"
+
+using namespace std;
+
+class MailboxManager {
+public:
+    MailboxManager();
+    ~MailboxManager();
+
+    // Lay danh sach cac mail hop le (chua bi danh dau xoa)
+    vector<EmailMeta> getActiveMails(const string& baseDir, const string& user);
+
+    // Lay noi dung tho cua mot mail theo ID
+    bool getMailRaw(const string& baseDir, const string& user, int mailId, string& outRaw);
+
+    // Doc tap hop cac mail ID da bi danh dau xoa trong deleted.txt
+    set<int> getDeletedMailIds(const string& baseDir, const string& user);
+
+    // Xoa vat ly cac mail bi danh dau xoa khi Server nhan lenh stop
+    void purgeMarkedDeletedMails(const string& baseDir);
+};
+
+#endif // MAILBOX_MANAGER_H_

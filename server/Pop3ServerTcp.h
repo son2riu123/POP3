@@ -1,7 +1,11 @@
 #ifndef POP3SERVERTCP_H_INCLUDED
 #define POP3SERVERTCP_H_INCLUDED
 
+#include <cstdint>      // thu vien dung uint8_t nhung khong include <cstdint>
 #include "server/tcpserver.h"
+#include "Pop3Session.h"
+#include "Pop3ServerConfig.h"
+
 
 class POP3ServerTCP : public TCPServer
 {
@@ -11,11 +15,17 @@ public:
     bool configServer();
 
 protected:
-    virtual void startNewSession(TcpSocket slave);
+    POP3ServerConfig* getServerConfig() { return (POP3ServerConfig*)conf; }
+    bool loadServerConfig(const string& confFileName);
+    void startNewSession(TcpSocket slave);    
+    void initCmd();
+
+private:
+    //ham xu ly 
     int readCmd(TcpSocket& slave, string& cmdLine);
+    unsigned short parseCmd(const string& cmdLine, string cmd_argv[], int& cmd_argc); 
 
-    int doEcho(TcpSocket &slave); // test kết nối phản hổi
-
+    void doList(TcpSocket& slave, string cmd_argv[], int cmd_argc);
     bool connected = false;
 };
 
