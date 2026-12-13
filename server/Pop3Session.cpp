@@ -96,12 +96,56 @@ void POP3Session::doPass(string cmd_argv[], int cmd_argc)
 
 // hàm LIST
 void POP3Session::doList(string cmd_argv[], int cmd_argc){
-    //
+    if (state != STATE_AUTH) {
+        sendResponse("-ERR: Vui lòng đăng nhập trước khi thực hiện lệnh này.");
+        return;
+    }
+    vector<EmailMeta> mails = mailbox->getActiveMails(getServerConfig()->getMailBoxDir(), username);
+    sendResponse("+OK " + to_string(mails.size()) + " messages");
+    for (const auto& mail : mails) {
+        sendResponse(to_string(mail.id) + "\t" + mail.subject);
+    }
+    sendResponse(".");
 }
 
 // hàm RETR
 void POP3Session::doRetr(string cmd_argv[], int cmd_argc){
-    //
+    if (state != STATE_AUTH) {
+        sendResponse("-ERR: Vui lòng đăng nhập trước khi thực hiện lệnh này.");
+        return;
+    }
+    if (cmd_argc != 2) {
+        sendResponse("-ERR Invalid syntax");
+        return;
+    }
+    int id;
+    try {
+        id = stoi(cmd_argv[1]);
+    } catch (...) {
+        sendResponse("-ERR Invalid syntax");
+        return;
+    }
+    string raw;
+    if (mailbox->getMailRaw(getServerConfig()->getMailBoxDir(), username, id, raw)) {
+        string stuffed;
+        size_t pos = 0;
+        size_t next;
+        while ((next = raw.find("\r\n", pos)) != string::npos) {
+            string line = raw.substr(pos, next - pos);
+            if (!line.empty() && line[0] == '.') stuffed += ".";
+            stuffed += line + "\r\n";
+            pos = next + 2;
+        }
+        string last = raw.substr(pos);
+        if (!last.empty() && last[0] == '.') stuffed += ".";
+        stuffed += last;
+        
+        sendResponse("+OK " + to_string(raw.size()) + " octets");
+        slave.send(stuffed);
+        slave.send("\r\n.\r\n");
+    } else {
+        sendResponse("-ERR: Thư không tồn tại.");
+    }
 }
 
 //hàm QUIT

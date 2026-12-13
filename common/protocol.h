@@ -32,6 +32,7 @@ enum class SessionState {
 struct EmailMeta {
     int id;
     int size;
+    string subject;
 };
 
 // Cau truc noi dung chi tiet cua Email

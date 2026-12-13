@@ -44,8 +44,8 @@ bool POP3ServerTCP::loadServerConfig(const string& confFileName) {
 void POP3ServerTCP::initCmd() {
     addCmd(CMD_USER, FUNC_CAST(&POP3Session::doUser));
     addCmd(CMD_PASS, FUNC_CAST(&POP3Session::doPass));
-    // addCmd(CMD_LIST, FUNC_CAST(&POP3Session::doList));
-    // addCmd(CMD_RETR, FUNC_CAST(&POP3Session::doRetr));
+    addCmd(CMD_LIST, FUNC_CAST(&POP3Session::doList));
+    addCmd(CMD_RETR, FUNC_CAST(&POP3Session::doRetr));
     addCmd(CMD_QUIT, FUNC_CAST(&POP3Session::doQuit));
 }
 
@@ -125,7 +125,7 @@ unsigned short POP3ServerTCP::parseCmd(const string& cmdLine, string cmd_argv[],
 
 void POP3ServerTCP::startNewSession(TcpSocket slave)
 {
-    POP3Session* session = new POP3Session(slave, conf); // chú ý
+    POP3Session* session = new POP3Session(slave, conf, &mailboxManager); // chú ý
     string cmdLine;
     string cmdArgv[SERVER_CMD_ARG_NUM];
     int cmdArgc;
@@ -147,4 +147,16 @@ void POP3ServerTCP::startNewSession(TcpSocket slave)
         cerr << e.what() << endl;
     }
     delete session; // ~Session() dong socket
+}
+
+void POP3ServerTCP::stop()
+{
+    TCPServer::stop();
+    mailboxManager.purgeMarkedDeletedMails(getServerConfig()->getMailBoxDir());
+}
+
+void POP3ServerTCP::stop()
+{
+    TCPServer::stop();
+    mailboxManager.purgeMarkedDeletedMails(getServerConfig()->getMailBoxDir());
 }

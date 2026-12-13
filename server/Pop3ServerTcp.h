@@ -5,6 +5,7 @@
 #include "server/tcpserver.h"
 #include "Pop3Session.h"
 #include "Pop3ServerConfig.h"
+#include "MailBoxManager.h"
 
 
 class POP3ServerTCP : public TCPServer
@@ -13,20 +14,20 @@ public:
     POP3ServerTCP(unsigned short port = 21);
     ~POP3ServerTCP();
     bool configServer();
-
-protected:
-    POP3ServerConfig* getServerConfig() { return (POP3ServerConfig*)conf; }
-    bool loadServerConfig(const string& confFileName);
     void startNewSession(TcpSocket slave);    
     void initCmd();
-
+    void stop(); // override this
+    
 private:
     //ham xu ly 
     int readCmd(TcpSocket& slave, string& cmdLine);
     unsigned short parseCmd(const string& cmdLine, string cmd_argv[], int& cmd_argc); 
-
+ 
     void doList(TcpSocket& slave, string cmd_argv[], int cmd_argc);
     bool connected = false;
+    
+private:
+    MailboxManager mailboxManager; // Add this
 };
 
 #endif

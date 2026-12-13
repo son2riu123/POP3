@@ -24,6 +24,9 @@ public:
 
     // Xoa vat ly cac mail bi danh dau xoa khi Server nhan lenh stop
     void purgeMarkedDeletedMails(const string& baseDir);
+
+private:
+    mutable mutex mailMutex; // dong bo khi doc/ghi file deleted.txt va thu muc hòm thư (thread safety theo báo cáo)
 };
 
 #endif // MAILBOX_MANAGER_H_
