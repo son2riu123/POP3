@@ -14,91 +14,140 @@ POP3Client::~POP3Client()
     }
 }
 
-bool POP3Client::openSession(const string& serverHost, unsigned short port)
+// VI DU MAU: doc 1 dong phan hoi va lay ma trang thai
+int POP3Client::readResponse(string &line)
 {
-    if (isConnected())
-    {
-        close();
-    }
-
-    if (!open(serverHost, port))
-    {
-        lastResponse = "Khong the ket noi TCP toi server";
-        return false;
-    }
-
-    char respBuf[512];
-    int bytes = recvGetLine(respBuf, sizeof(respBuf));
+    char buffer[512];
+    int bytes = recvGetLine(buffer, sizeof(buffer));
     if (bytes <= 0)
     {
-        lastResponse = "Mat ket noi voi server";
-        close();
-        return false;
+        line.clear();
+        lastResponse = "(mat ket noi voi server)";
+        return -1;
     }
-
-    lastResponse = respBuf;
-    if (lastResponse.rfind(POP3_OK, 0) != 0)
-    {
-        close();
-        return false;
-    }
-
-    return true;
+    line = buffer;
+    lastResponse = line;
+    print("S: " + line); // in ra de quan sat giao thuc
+    
+    return line.rfind("+OK", 0) == 0;
 }
 
+int POP3Client::sendCommand(const string &cmd, string &line)
+{
+    print("C: " + cmd);
+    if (sendStringRequest(cmd + "\r\n") <= 0)
+    {
+        lastResponse = "(khong gui duoc lenh)";
+        return -1;
+    }
+    return readResponse(line);
+}
+
+// bool POP3Client::openSession(const string& serverHost, unsigned short port)
+// {
+//     if (isConnected())
+//     {
+//         close();
+//     }
+
+//     if (!open(serverHost, port))
+//     {
+//         lastResponse = "Khong the ket noi TCP toi server";
+//         return false;
+//     }
+
+//     char respBuf[512];
+//     int bytes = recvGetLine(respBuf, sizeof(respBuf));
+//     if (bytes <= 0)
+//     {
+//         lastResponse = "Mat ket noi voi server";
+//         close();
+//         return false;
+//     }
+
+//     lastResponse = respBuf;
+//     if (lastResponse.rfind(POP3_OK, 0) != 0)
+//     {
+//         close();
+//         return false;
+//     }
+
+//     return true;
+// }
+bool POP3Client::openSession(const string& serverHost, unsigned short port)
+{                                           // Phiên bản của thầy viết riêng hai hàm readResponse và sendCommand để phân tách hàm cho clean 
+    if (!open(serverHost, port))
+        return false;
+    string line;
+    if (readResponse(line))
+        return true;
+    close();
+    return false;
+}
+
+// bool POP3Client::login(const string& username, const string& password)
+// {
+//     if (!isConnected())
+//     {
+//         lastResponse = "Chua ket noi toi server";
+//         return false;
+//     }
+
+//     char respBuf[512];
+
+//     // 1. Gui lenh USER
+//     string userCmd = CMD_USER + " " + username + POP3_CRLF;
+//     if (sendStringRequest(userCmd) <= 0)
+//     {
+//         lastResponse = "Loi gui lenh USER";
+//         return false;
+//     }
+
+//     int bytes = recvGetLine(respBuf, sizeof(respBuf));
+//     if (bytes <= 0)
+//     {
+//         lastResponse = "Mat ket noi khi cho phan hoi USER";
+//         close();
+//         return false;
+//     }
+//     lastResponse = respBuf;
+//     if (lastResponse.rfind(POP3_OK, 0) != 0)
+//     {
+//         return false;
+//     }
+
+//     // 2. Gui lenh PASS
+//     string passCmd = CMD_PASS + " " + password + POP3_CRLF;
+//     if (sendStringRequest(passCmd) <= 0)
+//     {
+//         lastResponse = "Loi gui lenh PASS";
+//         return false;
+//     }
+
+//     bytes = recvGetLine(respBuf, sizeof(respBuf));
+//     if (bytes <= 0)
+//     {
+//         lastResponse = "Mat ket noi khi cho phan hoi PASS";
+//         close();
+//         return false;
+//     }
+//     lastResponse = respBuf;
+//     if (lastResponse.rfind(POP3_OK, 0) != 0)
+//     {
+//         return false;
+//     }
+
+//     return true;
+// }
 bool POP3Client::login(const string& username, const string& password)
 {
-    if (!isConnected())
-    {
-        lastResponse = "Chua ket noi toi server";
-        return false;
-    }
-
-    char respBuf[512];
-
-    // 1. Gui lenh USER
-    string userCmd = CMD_USER + " " + username + POP3_CRLF;
-    if (sendStringRequest(userCmd) <= 0)
-    {
-        lastResponse = "Loi gui lenh USER";
-        return false;
-    }
-
-    int bytes = recvGetLine(respBuf, sizeof(respBuf));
-    if (bytes <= 0)
-    {
-        lastResponse = "Mat ket noi khi cho phan hoi USER";
-        close();
-        return false;
-    }
-    lastResponse = respBuf;
-    if (lastResponse.rfind(POP3_OK, 0) != 0)
+    string line;
+    if (!sendCommand("USER " + username, line))   // thếm ! trước hàm sendCommnad để trả vể false
     {
         return false;
-    }
-
-    // 2. Gui lenh PASS
-    string passCmd = CMD_PASS + " " + password + POP3_CRLF;
-    if (sendStringRequest(passCmd) <= 0)
-    {
-        lastResponse = "Loi gui lenh PASS";
-        return false;
-    }
-
-    bytes = recvGetLine(respBuf, sizeof(respBuf));
-    if (bytes <= 0)
-    {
-        lastResponse = "Mat ket noi khi cho phan hoi PASS";
-        close();
-        return false;
-    }
-    lastResponse = respBuf;
-    if (lastResponse.rfind(POP3_OK, 0) != 0)
-    {
-        return false;
-    }
-
-    return true;
+    } else{
+        return sendCommand("PASS " + password, line);
+    } 
 }
 
 bool POP3Client::fetchMailList(vector<EmailMeta>& outList)
