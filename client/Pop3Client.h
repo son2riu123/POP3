@@ -42,6 +42,13 @@ public:
     bool quitSession();
 
     const string& getLastResponse() const { return lastResponse; }
+
+private:
+    // Doc 1 dong phan hoi, tra ve ma trang thai (3 chu so) hoac -1 neu loi
+    int readResponse(string& line);
+    // Gui 1 lenh (tu them CRLF), doc 1 dong phan hoi, tra ve ma trang thai
+    int sendCommand(const string& cmd, string& line);
+    
 };
 
 #endif // POP3_CLIENT_H_
