@@ -154,9 +154,3 @@ void POP3ServerTCP::stop()
     TCPServer::stop();
     mailboxManager.purgeMarkedDeletedMails(getServerConfig()->getMailBoxDir());
 }
-
-void POP3ServerTCP::stop()
-{
-    TCPServer::stop();
-    mailboxManager.purgeMarkedDeletedMails(getServerConfig()->getMailBoxDir());
-}

@@ -9,9 +9,12 @@
 ```text
 pop3/
 ├── client/
+│   ├── Pop3Client.h
+│   ├── Pop3Client.cpp
 │   ├── Pop3ClientCli.h
 │   ├── Pop3ClientCli.cpp
 │   ├── main.cpp
+│   ├── Makefile
 │   └── readme
 │
 ├── common/                         # Thư viện dùng chung
@@ -30,7 +33,6 @@ pop3/
 │   │   ├── tcpserver.cpp
 │   │   ├── tcpserversocket.h
 │   │   └── tcpserversocket.cpp
-│   ├── protocol.h                  # Định nghĩa hằng số, lệnh và trạng thái POP3
 │   ├── socket.h
 │   ├── socket.cpp
 │   ├── tcpsocket.h
@@ -103,7 +105,25 @@ g++ -std=c++14 -g -Wall `
   -o pop3_server.exe
 ```
 
-### 2. Biên dịch Client (PowerShell)
+### 2. Biên dịch Client
+
+#### Cách 1: Dùng `Makefile` (khuyên dùng)
+Di chuyển vào thư mục `client/` và chạy:
+
+- **Windows (MinGW):**
+  ```powershell
+  cd client
+  mingw32-make
+  ```
+- **Linux / macOS:**
+  ```bash
+  cd client
+  make
+  ```
+
+File thực thi `pop3_client.exe` (Windows) hoặc `pop3_client` (Linux/macOS) sẽ được tạo ở thư mục gốc `pop3/`.
+
+#### Cách 2: Dùng `g++` trực tiếp (PowerShell)
 
 ```powershell
 g++ -std=c++14 `
@@ -111,6 +131,7 @@ g++ -std=c++14 `
   common/tcpsocket.cpp `
   common/cli/cli.cpp `
   common/client/tcpclient.cpp `
+  client/Pop3Client.cpp `
   client/Pop3ClientCli.cpp `
   client/main.cpp `
   -Icommon -Icommon/cli -Icommon/client -Iclient `

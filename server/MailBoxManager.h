@@ -4,9 +4,15 @@
 #include <string>
 #include <vector>
 #include <set>
-#include "../common/protocol.h"
+#include <mutex>
 
 using namespace std;
+
+struct EmailMeta {
+    int id;
+    int size;
+    string subject;
+};
 
 class MailboxManager {
 public:

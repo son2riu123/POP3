@@ -14,11 +14,13 @@ public:
     POP3ServerTCP(unsigned short port = 21);
     ~POP3ServerTCP();
     bool configServer();
+    bool loadServerConfig(const string& confFileName);
     void startNewSession(TcpSocket slave);    
     void initCmd();
     void stop(); // override this
     
 private:
+    POP3ServerConfig* getServerConfig() { return (POP3ServerConfig*)conf; }
     //ham xu ly 
     int readCmd(TcpSocket& slave, string& cmdLine);
     unsigned short parseCmd(const string& cmdLine, string cmd_argv[], int& cmd_argc); 

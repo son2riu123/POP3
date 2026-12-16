@@ -2,53 +2,142 @@
 #include <iomanip>
 #include "Pop3ClientCli.h"
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 using namespace std;
 
 POP3ClientCLI::POP3ClientCLI() : CmdLineInterface("client> ")
 {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
     cout << "Simple POP3 Client v1.0" << endl;
-    manager = nullptr;
     initCmd();
 }
 
 POP3ClientCLI::~POP3ClientCLI()
 {
+    if (client.isConnected())
+    {
+        client.quitSession();
+    }
 }
 
 void POP3ClientCLI::initCmd()
 {
     addCmd("login", CLI_CAST(&POP3ClientCLI::doLogin));
-    addCmd("get", CLI_CAST(&POP3ClientCLI::doGet));
-    addCmd("read", CLI_CAST(&POP3ClientCLI::doRead));
-    addCmd("quit", CLI_CAST(&POP3ClientCLI::doQuit));
-    addCmd("help", CLI_CAST(&POP3ClientCLI::doHelp));
+    addCmd("get",   CLI_CAST(&POP3ClientCLI::doGet));
+    addCmd("read",  CLI_CAST(&POP3ClientCLI::doRead));
+    addCmd("quit",  CLI_CAST(&POP3ClientCLI::doQuit));
+    addCmd("help",  CLI_CAST(&POP3ClientCLI::doHelp));
 }
 
 void POP3ClientCLI::doLogin(string cmd_argv[], int cmd_argc)
 {
-    if (cmd_argc == 4)
+    if (cmd_argc == 4 || cmd_argc == 5)
     {
         string ip = cmd_argv[1];
-        string user = cmd_argv[2];
-        string pass = cmd_argv[3];
-        cout << "[*] Dang ket noi toi " << ip << ":21 va dang nhap user '" << user << "'..." << endl;
-        // Se ket noi qua manager o buoc tiep theo
+        unsigned short port = DEFAULT_POP3_PORT;
+        string user, pass;
+
+        if (cmd_argc == 4)
+        {
+            user = cmd_argv[2];
+            pass = cmd_argv[3];
+        }
+        else
+        {
+            try
+            {
+                port = (unsigned short)stoi(cmd_argv[2]);
+            }
+            catch (...)
+            {
+                cout << "[Loi] Port khong hop le." << endl;
+                return;
+            }
+            user = cmd_argv[3];
+            pass = cmd_argv[4];
+        }
+
+        if (client.isConnected())
+        {
+            client.quitSession();
+        }
+
+        cout << "[*] Dang ket noi toi " << ip << ":" << port << " va dang nhap user '" << user << "'..." << endl;
+        if (!client.openSession(ip, port))
+        {
+            cout << "[Loi] Khong the ket noi toi server: " << client.getLastResponse() << endl;
+            return;
+        }
+
+        if (client.login(user, pass))
+        {
+            cout << "[OK] Dang nhap thanh cong! Hop thu cua '" << user << "' da san sang." << endl;
+            cout << "[*] Go 'get' de lay danh sach thu." << endl;
+        }
+        else
+        {
+            cout << "[Loi] Dang nhap that bai: " << client.getLastResponse() << endl;
+            client.quitSession();
+        }
     }
     else
     {
         cout << "[Cu phap] login <IP> <username> <password>" << endl;
-        cout << "  Vi du : login 127.0.0.1 huceoi 123456" << endl;
+        cout << "  Vi du : login 127.0.0.1 an 123456" << endl;
     }
 }
 
 void POP3ClientCLI::doGet(string cmd_argv[], int cmd_argc)
 {
-    cout << "[*] Dang lay danh sach thu chua doc tu server..." << endl;
-    // Se goi manager->getUnreadMails() o buoc tiep theo
+    if (!client.isConnected())
+    {
+        cout << "[Loi] Ban chua ket noi/dang nhap. Hay dung: login <IP> <user> <pass>" << endl;
+        return;
+    }
+
+    vector<EmailMeta> mailList;
+    if (!client.fetchMailList(mailList))
+    {
+        cout << "[Loi] Khong the lay danh sach thu: " << client.getLastResponse() << endl;
+        return;
+    }
+
+    cout << "==================================================" << endl;
+    cout << " DANH SACH THU" << endl;
+    cout << "==================================================" << endl;
+
+    if (mailList.empty())
+    {
+        cout << "  (Hop thu trong)" << endl;
+    }
+    else
+    {
+        cout << left << setw(10) << "ID" << "Tieu de" << endl;
+        cout << "--------------------------------------------------" << endl;
+        for (const auto& m : mailList)
+        {
+            cout << left << setw(10) << m.id << m.subject << endl;
+        }
+        cout << "--------------------------------------------------" << endl;
+        cout << "[*] Tong so thu: " << mailList.size() << endl;
+        cout << "[*] Dung lenh 'read <id>' de doc noi dung thu." << endl;
+    }
+    cout << "==================================================" << endl;
 }
 
 void POP3ClientCLI::doRead(string cmd_argv[], int cmd_argc)
 {
+    if (!client.isConnected())
+    {
+        cout << "[Loi] Ban chua ket noi/dang nhap. Hay dung: login <IP> <user> <pass>" << endl;
+        return;
+    }
+
     if (cmd_argc < 2)
     {
         cout << "[Cu phap] read <mail_id>" << endl;
@@ -56,13 +145,35 @@ void POP3ClientCLI::doRead(string cmd_argv[], int cmd_argc)
         return;
     }
 
-    string mailId = cmd_argv[1];
-    cout << "[*] Dang tai va doc noi dung thu #" << mailId << "..." << endl;
-    // Se goi manager->readMail() o buoc tiep theo
+    try
+    {
+        int mailId = stoi(cmd_argv[1]);
+        string content;
+        if (client.fetchMailContent(mailId, content))
+        {
+            cout << "==================================================" << endl;
+            cout << " NOI DUNG THU #" << mailId << endl;
+            cout << "==================================================" << endl;
+            cout << content << endl;
+            cout << "==================================================" << endl;
+        }
+        else
+        {
+            cout << "[Loi] Khong the doc thu #" << mailId << ": " << client.getLastResponse() << endl;
+        }
+    }
+    catch (...)
+    {
+        cout << "[Loi] Ma ID phai la mot so nguyen hop le." << endl;
+    }
 }
 
 void POP3ClientCLI::doQuit(string cmd_argv[], int cmd_argc)
 {
+    if (client.isConnected())
+    {
+        client.quitSession();
+    }
     cout << "Da thoat chuong trinh client." << endl;
     exit(0);
 }
@@ -71,8 +182,8 @@ void POP3ClientCLI::doHelp(string cmd_argv[], int cmd_argc)
 {
     cout << " Cac lenh CLI cua POP3 Client:" << endl;
     cout << "  login <IP> <user> <pass>  : Dang nhap vao may chu POP3 (cong 21)" << endl;
-    cout << "  get                       : Lay danh sach cac thu CHUA DOC" << endl;
-    cout << "  read <id>                 : Doc noi dung thu theo ID va danh dau da doc" << endl;
+    cout << "  get                       : Lay danh sach thu tu server" << endl;
+    cout << "  read <id>                 : Doc noi dung thu theo ID" << endl;
     cout << "  quit                      : Thoat chuong trinh va dong ket noi" << endl;
     cout << "  help                      : Hien thi tro giup nay" << endl;
 }

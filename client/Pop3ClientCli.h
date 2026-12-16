@@ -2,8 +2,7 @@
 #define POP3CLIENTCLI_H_INCLUDED
 
 #include "cli/cli.h"
-
-class ClientManager;
+#include "Pop3Client.h"
 
 class POP3ClientCLI : public CmdLineInterface
 {
@@ -15,7 +14,7 @@ protected:
     virtual void initCmd();
 
 private:
-    ClientManager* manager;
+    POP3Client client;
 
     void doLogin(string cmd_argv[], int cmd_argc);
     void doGet(string cmd_argv[], int cmd_argc);

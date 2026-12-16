@@ -14,6 +14,16 @@ POP3ServerConfig::~POP3ServerConfig()
 {
 }
 
+void POP3ServerConfig::setMailBoxDir(const string& dir)
+{
+    mailBoxDir = dir;
+}
+
+const string& POP3ServerConfig::getMailBoxDir() const
+{
+    return mailBoxDir;
+}
+
 static void trimCR(string& line)
 {
     if (!line.empty() && line.back() == '\r') // file soan tren Windows

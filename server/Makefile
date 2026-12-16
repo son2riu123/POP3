@@ -5,13 +5,12 @@ TARGET   := ../pop3_server
 
 COMMON_DIR := ../common
 INCLUDES   := -I$(COMMON_DIR) -I$(COMMON_DIR)/cli -I$(COMMON_DIR)/server -I.
-SRCS       := $(wildcard *.cpp) \
+SRCS       := $(filter-out MailBoxManager.cpp, $(wildcard *.cpp)) \
               $(COMMON_DIR)/socket.cpp \
               $(COMMON_DIR)/tcpsocket.cpp \
               $(COMMON_DIR)/cli/cli.cpp \
               $(wildcard $(COMMON_DIR)/server/*.cpp)
 HDRS       := $(wildcard *.h) \
-              $(COMMON_DIR)/protocol.h \
               $(COMMON_DIR)/socket.h \
               $(COMMON_DIR)/tcpsocket.h \
               $(COMMON_DIR)/cli/cli.h \
@@ -32,10 +31,13 @@ endif
 
 all: $(TARGET)$(EXE)
 
-$(TARGET)$(EXE): $(SRCS) $(HDRS)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) $(SRCS) -o $@ $(LIBS)
+MailBoxManager.o: MailBoxManager.cpp MailBoxManager.h
+	$(CXX) -std=c++17 -g -Wall $(INCLUDES) -c MailBoxManager.cpp -o $@
+
+$(TARGET)$(EXE): $(SRCS) $(HDRS) MailBoxManager.o
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $(SRCS) MailBoxManager.o -o $@ $(LIBS)
 
 clean:
-	-$(RM) $(CLEAN_TARGET)
+	-$(RM) $(CLEAN_TARGET) MailBoxManager.o
 
 .PHONY: all clean

@@ -4,7 +4,6 @@
 #include "session.h"
 #include "Pop3ServerConfig.h"
 #include "MailBoxManager.h"
-#include "../common/protocol.h"
 
 // Trang thai cua phien
 #define STATE_INIT   0   // vua ket noi, chua dang nhap
@@ -15,7 +14,7 @@
 #define CMD_USER  "USER"
 #define CMD_PASS  "PASS"
 #define CMD_LIST  "LIST"
-#define CMD_FIND  "RETR"
+#define CMD_RETR  "RETR"
 #define CMD_QUIT  "QUIT"
 
 class POP3Session : public Session {
