@@ -96,56 +96,78 @@ void POP3Session::doPass(string cmd_argv[], int cmd_argc)
 
 // hàm LIST
 void POP3Session::doList(string cmd_argv[], int cmd_argc){
-    if (state != STATE_AUTH) {
-        sendResponse("-ERR: Vui lòng đăng nhập trước khi thực hiện lệnh này.");
+    if (state != STATE_AUTH)
+    {
+        sendResponse("-ERR Vui long dang nhap truoc khi thuc hien lenh nay.");
         return;
     }
-    vector<EmailMeta> mails = mailbox->getActiveMails(getServerConfig()->getMailBoxDir(), username);
-    sendResponse("+OK " + to_string(mails.size()) + " messages");
-    for (const auto& mail : mails) {
-        sendResponse(to_string(mail.id) + "\t" + mail.subject);
+
+    POP3ServerConfig* cfg = getServerConfig();
+    if (mailbox == nullptr || cfg == nullptr)
+    {
+        sendResponse("-ERR Loi cau hinh hoac hop thu tren server.");
+        return;
     }
-    sendResponse(".");
+
+    try
+    {
+        vector<EmailMeta> mails = mailbox->getActiveMails(cfg->getMailBoxDir(), username);
+        sendResponse("+OK " + to_string(mails.size()) + " messages");
+
+        for (const auto& mail : mails)
+        {
+            string subject = mail.subject.empty() ? "No Subject" : mail.subject;
+            sendResponse(to_string(mail.id) + "\t" + subject);
+        }
+
+        sendResponse(".");
+    }
+    catch (const SocketException&)
+    {
+        quitSession = true;
+    }
 }
 
 // hàm RETR
 void POP3Session::doRetr(string cmd_argv[], int cmd_argc){
-    if (state != STATE_AUTH) {
-        sendResponse("-ERR: Vui lòng đăng nhập trước khi thực hiện lệnh này.");
+    if (state != STATE_AUTH)
+    {
+        sendResponse("-ERR Vui long dang nhap truoc khi thuc hien lenh nay.");
         return;
     }
-    if (cmd_argc != 2) {
-        sendResponse("-ERR Invalid syntax");
+
+    if (cmd_argc != 2)
+    {
+        sendResponse("-ERR Invalid command syntax");
         return;
     }
-    int id;
-    try {
-        id = stoi(cmd_argv[1]);
-    } catch (...) {
-        sendResponse("-ERR Invalid syntax");
+
+    int mailId;
+    try
+    {
+        mailId = stoi(cmd_argv[1]);
+    }
+    catch (...)
+    {
+        sendResponse("-ERR Invalid mail id");
         return;
     }
-    string raw;
-    if (mailbox->getMailRaw(getServerConfig()->getMailBoxDir(), username, id, raw)) {
-        string stuffed;
-        size_t pos = 0;
-        size_t next;
-        while ((next = raw.find("\r\n", pos)) != string::npos) {
-            string line = raw.substr(pos, next - pos);
-            if (!line.empty() && line[0] == '.') stuffed += ".";
-            stuffed += line + "\r\n";
-            pos = next + 2;
-        }
-        string last = raw.substr(pos);
-        if (!last.empty() && last[0] == '.') stuffed += ".";
-        stuffed += last;
-        
-        sendResponse("+OK " + to_string(raw.size()) + " octets");
-        slave.send(stuffed);
-        slave.send("\r\n.\r\n");
-    } else {
-        sendResponse("-ERR: Thư không tồn tại.");
+    POP3ServerConfig* cfg = getServerConfig();
+    if (mailbox == nullptr || cfg == nullptr)
+    {
+        sendResponse("-ERR Loi cau hinh hoac hop thu tren server.");
+        return;
     }
+
+    string rawContent;
+    if (!mailbox->getMailRaw(cfg->getMailBoxDir(), username, mailId, rawContent))
+    {
+        sendResponse("-ERR Khong tim thay mail voi ID: " + to_string(mailId));
+        return;
+    }
+
+    sendResponse("+OK " + to_string(rawContent.size()) + " octets");
+    slave.send(rawContent + "\r\n.\r\n");
 }
 
 //hàm QUIT

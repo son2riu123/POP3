@@ -26,9 +26,16 @@ POP3ServerTCP::~POP3ServerTCP(){
 // 2. configServer đặt ở đây:
 bool POP3ServerTCP::configServer() 
 {
+    POP3ServerConfig* cfg = getServerConfig();
+
     if (ifstream(POP3_ACC_FILE_NAME).good())
-        return conf->loadAccountsFromFile(POP3_ACC_FILE_NAME);
-    return conf->loadAccountsFromFile(POP3_ACC_FILE_ALT);
+    {
+        cfg->setMailBoxDir("data/storage");
+        return cfg->loadAccountsFromFile(POP3_ACC_FILE_NAME);
+    }
+
+    cfg->setMailBoxDir("../data/storage");
+    return cfg->loadAccountsFromFile(POP3_ACC_FILE_ALT);
 }
 
 

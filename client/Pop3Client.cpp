@@ -124,48 +124,91 @@ bool POP3Client::fetchMailList(vector<EmailMeta>& outList)
         close();
         return false;
     }
+
     lastResponse = respBuf;
+    if (!lastResponse.empty() && lastResponse.back() == '\r')
+        lastResponse.pop_back();
+
     if (lastResponse.rfind(POP3_OK, 0) != 0)
     {
         return false;
     }
 
-    // Doc cac dong danh sach (<id>\t<subject>) cho den khi gap "."
     while (true)
     {
         bytes = recvGetLine(respBuf, sizeof(respBuf));
-        if (bytes <= 0)
-            break;
+        if (bytes < 0)
+        {
+            lastResponse = "Loi nhan danh sach thu";
+            close();
+            return false;
+        }
+        if (bytes == 0)
+        {
+            lastResponse = "Server dong ket noi som khi dang gui danh sach thu";
+            close();
+            return false;
+        }
 
-        string line = respBuf;
+        string line(respBuf);
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+
         if (line == POP3_TERMINATOR)
             break;
 
-        size_t tabPos = line.find('\t');
+        if (line.size() >= 2 && line[0] == '.' && line[1] == '.')
+        {
+            line.erase(0, 1);
+        }
+
         EmailMeta meta;
+        meta.id = 0;
         meta.size = 0;
-        if (tabPos != string::npos)
+        meta.subject.clear();
+
+        size_t firstTab = line.find('\t');
+        if (firstTab != string::npos)
         {
             try
             {
-                meta.id = stoi(line.substr(0, tabPos));
-                meta.subject = line.substr(tabPos + 1);
-                outList.push_back(meta);
+                meta.id = stoi(line.substr(0, firstTab));
+                string rest = line.substr(firstTab + 1);
+                size_t secondTab = rest.find('\t');
+                if (secondTab != string::npos)
+                {
+                    meta.size = stoi(rest.substr(0, secondTab));
+                    meta.subject = rest.substr(secondTab + 1);
+                }
+                else
+                {
+                    meta.subject = rest;
+                }
+
+                if (meta.id > 0)
+                    outList.push_back(meta);
             }
-            catch (...) {}
+            catch (...)
+            {
+            }
         }
         else
         {
             istringstream iss(line);
-            if (iss >> meta.id)
+            if (iss >> meta.id && meta.id > 0)
             {
                 getline(iss, meta.subject);
-                if (!meta.subject.empty() && meta.subject[0] == ' ')
-                    meta.subject.erase(0, 1);
+                size_t firstNonSpace = meta.subject.find_first_not_of(" \t");
+                if (firstNonSpace != string::npos)
+                    meta.subject.erase(0, firstNonSpace);
+                else
+                    meta.subject.clear();
+
                 outList.push_back(meta);
             }
         }
     }
+
     return true;
 }
 
@@ -175,6 +218,11 @@ bool POP3Client::fetchMailContent(int mailId, string& rawContent)
     if (!isConnected())
     {
         lastResponse = "Chua ket noi toi server";
+        return false;
+    }
+    if (mailId <= 0)
+    {
+        lastResponse = "Mail ID khong hop le";
         return false;
     }
 
@@ -204,8 +252,11 @@ bool POP3Client::fetchMailContent(int mailId, string& rawContent)
     while (true)
     {
         bytes = recvGetLine(respBuf, sizeof(respBuf));
-        if (bytes <= 0)
-            break;
+        if (bytes <= 0){
+            lastResponse = "Mat ket noi khi cho phan hoi noi dung mail";
+            close();
+            return false;
+        }
 
         string line = respBuf;
         if (line == POP3_TERMINATOR)

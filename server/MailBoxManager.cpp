@@ -25,6 +25,8 @@ vector<EmailMeta> MailboxManager::getActiveMails(const string& baseDir, const st
     set<int> deleted = getDeletedMailIds(baseDir, user);
     string userDir = baseDir + "/" + user;
 
+    cerr << "[DEBUG] userDir=" << fs::absolute(userDir)
+         << " exists=" << fs::exists(userDir) << endl;
     if (!fs::exists(userDir)) return activeMails;
 
     for (const auto& entry : fs::directory_iterator(userDir)) {
@@ -42,11 +44,12 @@ vector<EmailMeta> MailboxManager::getActiveMails(const string& baseDir, const st
                     string line;
                     meta.subject = "No Subject";
                     while (getline(f, line)) {
-                        if (line.substr(0, 9) == "Subject: ") {
+                        if (!line.empty() && line.back() == '\r') line.pop_back();
+                        if (line.empty()) break;                 // het header
+                        if (line.compare(0, 9, "Subject: ") == 0) {
                             meta.subject = line.substr(9);
                             break;
                         }
-                        if (line.empty()) break;
                     }
                     activeMails.push_back(meta);
                 }
