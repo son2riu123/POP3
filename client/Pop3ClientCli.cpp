@@ -34,6 +34,33 @@ void POP3ClientCLI::initCmd()
     addCmd("help",  CLI_CAST(&POP3ClientCLI::doHelp));
 }
 
+string POP3ClientCLI::getCacheFileName(const string& ip, const string& user)
+{
+    string safeIp = ip;
+    for (char& c : safeIp) if (c == '.' || c == ':') c = '_';
+    return "data/read_cache_" + safeIp + "_" + user + ".txt";
+}
+
+void POP3ClientCLI::loadReadCache()
+{
+    readCache.clear();
+    ifstream f(cacheFileName);
+    int id;
+    while (f >> id) {
+        readCache.insert(id);
+    }
+}
+
+void POP3ClientCLI::saveReadCache(int mailId)
+{
+    if (readCache.find(mailId) != readCache.end()) return; // da co roi
+    readCache.insert(mailId);
+    ofstream f(cacheFileName, ios::app);
+    if (f) {
+        f << mailId << "\n";
+    }
+}
+
 void POP3ClientCLI::doLogin(string cmd_argv[], int cmd_argc)
 {
     if (cmd_argc == 4 || cmd_argc == 5)
@@ -76,8 +103,14 @@ void POP3ClientCLI::doLogin(string cmd_argv[], int cmd_argc)
 
         if (client.login(user, pass))
         {
+            // Luu thong tin de dung cho cache
+            serverIp = ip;
+            username = user;
+            cacheFileName = getCacheFileName(ip, user);
+            loadReadCache(); // Tai cache da doc
+
             cout << "[OK] Dang nhap thanh cong! Hop thu cua '" << user << "' da san sang." << endl;
-            cout << "[*] Go 'get' de lay danh sach thu." << endl;
+            cout << "[*] Go 'get' de lay danh sach thu chua doc." << endl;
         }
         else
         {
@@ -107,24 +140,34 @@ void POP3ClientCLI::doGet(string cmd_argv[], int cmd_argc)
         return;
     }
 
+    // Loc mail chua doc: Unread = ServerList - ReadCache
+    vector<EmailMeta> unreadList;
+    for (const auto& m : mailList)
+    {
+        if (readCache.find(m.id) == readCache.end())
+        {
+            unreadList.push_back(m);
+        }
+    }
+
     cout << "==================================================" << endl;
-    cout << " DANH SACH THU" << endl;
+    cout << " DANH SACH THU CHUA DOC" << endl;
     cout << "==================================================" << endl;
 
-    if (mailList.empty())
+    if (unreadList.empty())
     {
-        cout << "  (Hop thu trong)" << endl;
+        cout << "  (Khong co thu chua doc)" << endl;
     }
     else
     {
         cout << left << setw(10) << "ID" << "Tieu de" << endl;
         cout << "--------------------------------------------------" << endl;
-        for (const auto& m : mailList)
+        for (const auto& m : unreadList)
         {
             cout << left << setw(10) << m.id << m.subject << endl;
         }
         cout << "--------------------------------------------------" << endl;
-        cout << "[*] Tong so thu: " << mailList.size() << endl;
+        cout << "[*] Tong so thu chua doc: " << unreadList.size() << " / " << mailList.size() << endl;
         cout << "[*] Dung lenh 'read <id>' de doc noi dung thu." << endl;
     }
     cout << "==================================================" << endl;
@@ -156,6 +199,10 @@ void POP3ClientCLI::doRead(string cmd_argv[], int cmd_argc)
             cout << "==================================================" << endl;
             cout << content << endl;
             cout << "==================================================" << endl;
+
+            // Luu vao cache da doc
+            saveReadCache(mailId);
+            cout << "[*] Da danh dau thu #" << mailId << " la da doc." << endl;
         }
         else
         {
