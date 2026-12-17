@@ -2,5 +2,6 @@ pop3_server.exe
 pop3_client.exe
 pop3_server
 pop3_client
-server/MailBoxManager.o
+POP3/server/MailBoxManager.o
 MailBoxManager.o
+*.o
