@@ -6,9 +6,9 @@
 #include "MailBoxManager.h"
 
 // Trang thai cua phien
-#define STATE_INIT   0   // vua ket noi, chua dang nhap
-#define STATE_USER   1   // da nhan USER hop le, cho PASS
-#define STATE_AUTH   2   // da dang nhap thanh cong
+#define STATE_INIT   0   // _AUTH
+#define STATE_USER   1   // _AUTH
+#define STATE_TRAN   2   // _TRAN
 
 // Ten cac lenh cua giao thuc
 #define CMD_USER  "USER"
@@ -27,7 +27,7 @@ private:
     void reset();
     void sendResponse(const string& line);      // gui 1 dong, tu them CRLF
 
-    POP3ServerConfig* getServerConfig() {
+    POP3ServerConfig* getServerConfig() {             //session.h
         return (POP3ServerConfig*)conf;
     }
 
