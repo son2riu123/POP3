@@ -44,11 +44,10 @@ public:
     const string& getLastResponse() const { return lastResponse; }
 
 private:
-    // Doc 1 dong phan hoi, tra ve ma trang thai (3 chu so) hoac -1 neu loi
+    // Doc 1 dong phan hoi: tra ve 1 neu +OK, 0 neu -ERR, -1 neu loi mang
     int readResponse(string& line);
-    // Gui 1 lenh (tu them CRLF), doc 1 dong phan hoi, tra ve ma trang thai
+    // Gui 1 lenh (tu them CRLF), doc phan hoi va tra ve 1 / 0 / -1
     int sendCommand(const string& cmd, string& line);
-    
 };
 
 #endif // POP3_CLIENT_H_

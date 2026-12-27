@@ -1,15 +1,15 @@
-#include "MailBoxManager.h"
-#include <fstream>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <algorithm>
+#include "MailBoxManager.h"
 
 namespace fs = std::filesystem;
 
 MailboxManager::MailboxManager() {}
 MailboxManager::~MailboxManager() {}
 
-set<int> MailboxManager::getDeletedMailIds(const string& baseDir, const string& user) {
+static set<int> readDeletedIdsUnsafe(const string& baseDir, const string& user) {
     set<int> deletedIds;
     string path = baseDir + "/" + user + "/deleted.txt";
     ifstream f(path);
@@ -20,13 +20,17 @@ set<int> MailboxManager::getDeletedMailIds(const string& baseDir, const string& 
     return deletedIds;
 }
 
+set<int> MailboxManager::getDeletedMailIds(const string& baseDir, const string& user) {
+    lock_guard<mutex> lock(mailMutex);
+    return readDeletedIdsUnsafe(baseDir, user);
+}
+
 vector<EmailMeta> MailboxManager::getActiveMails(const string& baseDir, const string& user) {
+    lock_guard<mutex> lock(mailMutex);
     vector<EmailMeta> activeMails;
-    set<int> deleted = getDeletedMailIds(baseDir, user);
+    set<int> deleted = readDeletedIdsUnsafe(baseDir, user);
     string userDir = baseDir + "/" + user;
 
-    cerr << "[DEBUG] userDir=" << fs::absolute(userDir)
-         << " exists=" << fs::exists(userDir) << endl;
     if (!fs::exists(userDir)) return activeMails;
 
     for (const auto& entry : fs::directory_iterator(userDir)) {
@@ -38,14 +42,13 @@ vector<EmailMeta> MailboxManager::getActiveMails(const string& baseDir, const st
                     EmailMeta meta;
                     meta.id = id;
                     meta.size = (int)fs::file_size(entry.path());
-                    
-                    // Read subject
+
                     ifstream f(entry.path());
                     string line;
                     meta.subject = "No Subject";
                     while (getline(f, line)) {
                         if (!line.empty() && line.back() == '\r') line.pop_back();
-                        if (line.empty()) break;                 // het header
+                        if (line.empty()) break; // het header
                         if (line.compare(0, 9, "Subject: ") == 0) {
                             meta.subject = line.substr(9);
                             break;
@@ -63,20 +66,22 @@ vector<EmailMeta> MailboxManager::getActiveMails(const string& baseDir, const st
 }
 
 bool MailboxManager::getMailRaw(const string& baseDir, const string& user, int mailId, string& outRaw) {
+    lock_guard<mutex> lock(mailMutex);
     string path = baseDir + "/" + user + "/" + to_string(mailId) + ".mail";
     if (!fs::exists(path)) return false;
-    
+
     ifstream f(path, ios::binary);
     outRaw.assign((istreambuf_iterator<char>(f)), istreambuf_iterator<char>());
     return true;
 }
 
 void MailboxManager::purgeMarkedDeletedMails(const string& baseDir) {
+    lock_guard<mutex> lock(mailMutex);
     if (!fs::exists(baseDir)) return;
     for (const auto& entry : fs::directory_iterator(baseDir)) {
         if (entry.is_directory()) {
             string user = entry.path().filename().string();
-            set<int> deleted = getDeletedMailIds(baseDir, user);
+            set<int> deleted = readDeletedIdsUnsafe(baseDir, user);
             for (int id : deleted) {
                 fs::path mailPath = entry.path() / (to_string(id) + ".mail");
                 if (fs::exists(mailPath)) fs::remove(mailPath);

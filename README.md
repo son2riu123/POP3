@@ -9,6 +9,8 @@
 ```text
 pop3/
 ├── client/
+│   ├── ClientManager.h
+│   ├── ClientManager.cpp
 │   ├── Pop3Client.h
 │   ├── Pop3Client.cpp
 │   ├── Pop3ClientCli.h
@@ -131,6 +133,7 @@ g++ -std=c++14 `
   common/tcpsocket.cpp `
   common/cli/cli.cpp `
   common/client/tcpclient.cpp `
+  client/ClientManager.cpp `
   client/Pop3Client.cpp `
   client/Pop3ClientCli.cpp `
   client/main.cpp `

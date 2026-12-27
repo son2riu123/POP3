@@ -23,13 +23,10 @@ private:
     POP3ServerConfig* getServerConfig() { return (POP3ServerConfig*)conf; }
     //ham xu ly 
     int readCmd(TcpSocket& slave, string& cmdLine);
-    unsigned short parseCmd(const string& cmdLine, string cmd_argv[], int& cmd_argc); 
- 
-    void doList(TcpSocket& slave, string cmd_argv[], int cmd_argc);
-    bool connected = false;
-    
+    unsigned short parseCmd(const string& cmdLine, string cmd_argv[], int& cmd_argc);
+
 private:
-    MailboxManager mailboxManager; // Add this
+    MailboxManager mailboxManager;
 };
 
 #endif

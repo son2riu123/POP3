@@ -159,6 +159,13 @@ void POP3Session::doRetr(string cmd_argv[], int cmd_argc){
         return;
     }
 
+    set<int> deletedIds = mailbox->getDeletedMailIds(cfg->getMailBoxDir(), username);
+    if (deletedIds.find(mailId) != deletedIds.end())
+    {
+        sendResponse("-ERR Khong tim thay mail voi ID: " + to_string(mailId));
+        return;
+    }
+
     string rawContent;
     if (!mailbox->getMailRaw(cfg->getMailBoxDir(), username, mailId, rawContent))
     {
@@ -166,8 +173,36 @@ void POP3Session::doRetr(string cmd_argv[], int cmd_argc){
         return;
     }
 
-    sendResponse("+OK " + to_string(rawContent.size()) + " octets");
-    slave.send(rawContent + "\r\n.\r\n");
+    // Dot-stuffing: them '.' o dau dong neu dong bat dau bang '.'
+    string stuffed;
+    size_t pos = 0;
+    while (pos <= rawContent.size())
+    {
+        size_t next = rawContent.find('\n', pos);
+        string line = (next == string::npos)
+            ? rawContent.substr(pos)
+            : rawContent.substr(pos, next - pos);
+
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        if (!line.empty() && line[0] == '.')
+            stuffed += ".";
+        stuffed += line + "\r\n";
+
+        if (next == string::npos)
+            break;
+        pos = next + 1;
+    }
+
+    try
+    {
+        sendResponse("+OK " + to_string(rawContent.size()) + " octets");
+        slave.send(stuffed + ".\r\n");
+    }
+    catch (const SocketException&)
+    {
+        quitSession = true;
+    }
 }
 
 //hàm QUIT

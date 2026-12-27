@@ -45,7 +45,7 @@ bool POP3ServerTCP::loadServerConfig(const string& confFileName) {
 }
 
 /*
- *  Dang ky ten lenh <-> ham xu ly trong PhoneSession.
+ *  Dang ky ten lenh <-> ham xu ly trong POP3Session.
  *  Thu tu addCmd() quyet dinh ID cua lenh (0, 1, 2, ...).
  */
 void POP3ServerTCP::initCmd() {
@@ -101,33 +101,6 @@ unsigned short POP3ServerTCP::parseCmd(const string& cmdLine, string cmd_argv[],
     }
     return SERVER_CMD_UNKNOWN;
 }
-
-
-// Moi ket noi moi chay ham nay tren mot thread rieng
-// void POP3ServerTCP::startNewSession(TcpSocket slave) {
-//     POP3Session* session = new POP3Session(slave, conf);    // chú ý
-//     string cmdLine;
-//     string cmdArgv[SERVER_CMD_ARG_NUM];
-//     int cmdArgc = 0;
-//     unsigned short cmdId;
-//     int cmdLen;
-
-//     try {
-//         slave.send("+OK POP3 server ready\r\n");
-//         while (!session->isQuit()) {
-//             cmdLen = readCmd(slave, cmdLine);
-//             if (cmdLen <= 0) break;
-//             cmdId = parseCmd(cmdLine, cmdArgv, cmdArgc);
-//             doCmd(session, cmdId, cmdArgv, cmdArgc);
-//         }
-//         delete session;
-//     } catch (SocketException& e) {
-//         cerr << "[Session] Ket thuc phien vi ngoai le: " << e.what() << endl;
-//         delete session;
-//     } catch (...) {
-//         delete session;
-//     }
-// }
 
 
 void POP3ServerTCP::startNewSession(TcpSocket slave)
