@@ -102,11 +102,11 @@ void POP3ClientCLI::doGet(string cmd_argv[], int cmd_argc)
     }
     else
     {
-        cout << left << setw(10) << "ID" << "Tieu de" << endl;
+        cout << left << setw(10) << "ID" << setw(12) << "Size" << "Tieu de" << endl;
         cout << "--------------------------------------------------" << endl;
         for (const auto& m : unreadMails)
         {
-            cout << left << setw(10) << m.id << m.subject << endl;
+            cout << left << setw(10) << m.id << setw(12) << m.size << m.subject << endl;
         }
         cout << "--------------------------------------------------" << endl;
         cout << "[*] Tong so thu chua doc: " << unreadMails.size() << endl;

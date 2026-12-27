@@ -42,7 +42,7 @@ void POP3Session::doUser(string cmd_argv[], int cmd_argc)
 {
     if (cmd_argc != 2)
         sendResponse("-ERR Invalid syntax");
-    else if (state == STATE_AUTH)
+    else if (state == STATE_TRAN)
         sendResponse("-ERR Already authenticated");
     else if (!conf->isValidUser(cmd_argv[1]))
     {
@@ -82,7 +82,7 @@ void POP3Session::doPass(string cmd_argv[], int cmd_argc)
         {
             if (conf->authenticate(username, cmd_argv[1]))
             {
-                state = STATE_AUTH;
+                state = STATE_TRAN;
                 sendResponse("+OK Mailbox locked and ready");
             }
             else
@@ -96,7 +96,7 @@ void POP3Session::doPass(string cmd_argv[], int cmd_argc)
 
 // hàm LIST
 void POP3Session::doList(string cmd_argv[], int cmd_argc){
-    if (state != STATE_AUTH)
+    if (state != STATE_TRAN)
     {
         sendResponse("-ERR Vui long dang nhap truoc khi thuc hien lenh nay.");
         return;
@@ -117,7 +117,7 @@ void POP3Session::doList(string cmd_argv[], int cmd_argc){
         for (const auto& mail : mails)
         {
             string subject = mail.subject.empty() ? "No Subject" : mail.subject;
-            sendResponse(to_string(mail.id) + "\t" + subject);
+            sendResponse(to_string(mail.id) + "\t" + to_string(mail.size) + "\t" + subject);
         }
 
         sendResponse(".");
@@ -130,7 +130,7 @@ void POP3Session::doList(string cmd_argv[], int cmd_argc){
 
 // hàm RETR
 void POP3Session::doRetr(string cmd_argv[], int cmd_argc){
-    if (state != STATE_AUTH)
+    if (state != STATE_TRAN)
     {
         sendResponse("-ERR Vui long dang nhap truoc khi thuc hien lenh nay.");
         return;
