@@ -15,6 +15,7 @@
 #define CMD_PASS  "PASS"
 #define CMD_LIST  "LIST"
 #define CMD_RETR  "RETR"
+#define CMD_DELE  "DELE"
 #define CMD_QUIT  "QUIT"
 
 class POP3Session : public Session {
@@ -42,6 +43,7 @@ public:
     void doList(string cmd_argv[], int cmd_argc);
     void doRetr(string cmd_argv[], int cmd_argc);
     void doQuit(string cmd_argv[], int cmd_argc);
+    void doDele(string cmd_argv[], int cmd_argc);
     void doUnknown(string cmd_argv[], int cmd_argc) override;
 };
 

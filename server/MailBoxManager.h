@@ -28,6 +28,10 @@ public:
     // Doc tap hop cac mail ID da bi danh dau xoa trong deleted.txt
     set<int> getDeletedMailIds(const string& baseDir, const string& user);
 
+    // Danh dau xoa mot mail (ghi ID vao deleted.txt):
+    // 0: thanh cong, -1: khong tim thay mail, -2: da danh dau xoa truoc do, -3: loi ghi file
+    int markMailDeleted(const string& baseDir, const string& user, int mailId);
+
     // Xoa vat ly cac mail bi danh dau xoa khi Server nhan lenh stop
     void purgeMarkedDeletedMails(const string& baseDir);
 

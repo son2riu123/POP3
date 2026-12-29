@@ -205,6 +205,65 @@ void POP3Session::doRetr(string cmd_argv[], int cmd_argc){
     }
 }
 
+//Hàm Dele
+void POP3Session::doDele(string cmd_argv[], int cmd_argc)
+{
+    if (state != STATE_TRAN)
+    {
+        sendResponse("-ERR Vui long dang nhap truoc khi thuc hien lenh nay.");
+        return;
+    }
+
+    if (cmd_argc != 2)
+    {
+        sendResponse("-ERR Invalid command syntax");
+        return;
+    }
+
+    int mailId;
+    try
+    {
+        size_t pos = 0;
+        mailId = stoi(cmd_argv[1], &pos);
+        if (pos != cmd_argv[1].size() || mailId <= 0)
+        {
+            sendResponse("-ERR Invalid mail id");
+            return;
+        }
+    }
+    catch (...)
+    {
+        sendResponse("-ERR Invalid mail id");
+        return;
+    }
+
+    POP3ServerConfig* cfg = getServerConfig();
+    if (mailbox == nullptr || cfg == nullptr)
+    {
+        sendResponse("-ERR Loi cau hinh hoac hop thu tren server.");
+        return;
+    }
+
+    int rc = mailbox->markMailDeleted(cfg->getMailBoxDir(), username, mailId);
+    if (rc == 0)
+    {
+        sendResponse("+OK message " + to_string(mailId) + " deleted");
+    }
+    else if (rc == -1)
+    {
+        sendResponse("-ERR Khong tim thay mail voi ID: " + to_string(mailId));
+    }
+    else if (rc == -2)
+    {
+        sendResponse("-ERR Mail voi ID " + to_string(mailId) + " da bi xoa truoc do.");
+    }
+    else
+    {
+        sendResponse("-ERR Loi ghi trang thai xoa mail tren server.");
+    }
+}
+
+
 //hàm QUIT
 void POP3Session::doQuit(string cmd_argv[], int cmd_argc)
 {

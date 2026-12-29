@@ -53,6 +53,7 @@ void POP3ServerTCP::initCmd() {
     addCmd(CMD_PASS, FUNC_CAST(&POP3Session::doPass));
     addCmd(CMD_LIST, FUNC_CAST(&POP3Session::doList));
     addCmd(CMD_RETR, FUNC_CAST(&POP3Session::doRetr));
+    addCmd(CMD_DELE, FUNC_CAST(&POP3Session::doDele));
     addCmd(CMD_QUIT, FUNC_CAST(&POP3Session::doQuit));
 }
 
