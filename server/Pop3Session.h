@@ -44,7 +44,6 @@ public:
     void doRetr(string cmd_argv[], int cmd_argc);
     void doDele(string cmd_argv[], int cmd_argc);
     void doQuit(string cmd_argv[], int cmd_argc);
-    void doDele(string cmd_argv[], int cmd_argc);
     void doUnknown(string cmd_argv[], int cmd_argc) override;
 };
 

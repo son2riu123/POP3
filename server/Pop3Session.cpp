@@ -205,11 +205,7 @@ void POP3Session::doRetr(string cmd_argv[], int cmd_argc){
     }
 }
 
-<<<<<<< HEAD
 // hàm DELE
-=======
-//Hàm Dele
->>>>>>> 302f46cb0943b33f94aa225b85feee0490068a46
 void POP3Session::doDele(string cmd_argv[], int cmd_argc)
 {
     if (state != STATE_TRAN)
@@ -227,9 +223,6 @@ void POP3Session::doDele(string cmd_argv[], int cmd_argc)
     int mailId;
     try
     {
-<<<<<<< HEAD
-        mailId = stoi(cmd_argv[1]);
-=======
         size_t pos = 0;
         mailId = stoi(cmd_argv[1], &pos);
         if (pos != cmd_argv[1].size() || mailId <= 0)
@@ -237,7 +230,6 @@ void POP3Session::doDele(string cmd_argv[], int cmd_argc)
             sendResponse("-ERR Invalid mail id");
             return;
         }
->>>>>>> 302f46cb0943b33f94aa225b85feee0490068a46
     }
     catch (...)
     {
@@ -252,18 +244,6 @@ void POP3Session::doDele(string cmd_argv[], int cmd_argc)
         return;
     }
 
-<<<<<<< HEAD
-    if (mailbox->markMailDeleted(cfg->getMailBoxDir(), username, mailId))
-    {
-        sendResponse("+OK message " + to_string(mailId) + " marked for deletion");
-    }
-    else
-    {
-        sendResponse("-ERR Khong tim thay hoac mail da bi danh dau xoa: " + to_string(mailId));
-    }
-}
-
-=======
     int rc = mailbox->markMailDeleted(cfg->getMailBoxDir(), username, mailId);
     if (rc == 0)
     {
@@ -282,9 +262,6 @@ void POP3Session::doDele(string cmd_argv[], int cmd_argc)
         sendResponse("-ERR Loi ghi trang thai xoa mail tren server.");
     }
 }
-
-
->>>>>>> 302f46cb0943b33f94aa225b85feee0490068a46
 //hàm QUIT
 void POP3Session::doQuit(string cmd_argv[], int cmd_argc)
 {
