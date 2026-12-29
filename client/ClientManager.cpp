@@ -123,6 +123,21 @@ bool ClientManager::readMail(int mailId, string& content)
     return true;
 }
 
+bool ClientManager::deleteMail(int mailId)
+{
+    if (!isLoggedIn())
+        return false;
+
+    if (!client.deleteMail(mailId))
+        return false;
+
+    if (readCache.erase(mailId) > 0)
+    {
+        saveReadCache();
+    }
+    return true;
+}
+
 void ClientManager::disconnect()
 {
     if (authenticated || client.isConnected())

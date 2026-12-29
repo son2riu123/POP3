@@ -27,6 +27,7 @@ void POP3ClientCLI::initCmd()
     addCmd("login", CLI_CAST(&POP3ClientCLI::doLogin));
     addCmd("get",   CLI_CAST(&POP3ClientCLI::doGet));
     addCmd("read",  CLI_CAST(&POP3ClientCLI::doRead));
+    addCmd("dele",  CLI_CAST(&POP3ClientCLI::doDele));
     addCmd("quit",  CLI_CAST(&POP3ClientCLI::doQuit));
     addCmd("help",  CLI_CAST(&POP3ClientCLI::doHelp));
 }
@@ -151,6 +152,36 @@ void POP3ClientCLI::doRead(string cmd_argv[], int cmd_argc)
     }
 }
 
+void POP3ClientCLI::doDele(string cmd_argv[], int cmd_argc)
+{
+    if (!checkConnected())
+        return;
+
+    if (cmd_argc < 2)
+    {
+        cout << "[Cu phap] dele <mail_id>" << endl;
+        cout << "  Vi du : dele 1" << endl;
+        return;
+    }
+
+    try
+    {
+        int mailId = stoi(cmd_argv[1]);
+        if (manager.deleteMail(mailId))
+        {
+            cout << "[OK] Da danh dau xoa thu #" << mailId << " tren server (se xoa that khi server stop)." << endl;
+        }
+        else
+        {
+            cout << "[Loi] Khong the xoa thu #" << mailId << ": " << manager.getLastError() << endl;
+        }
+    }
+    catch (...)
+    {
+        cout << "[Loi] Ma ID phai la mot so nguyen hop le." << endl;
+    }
+}
+
 void POP3ClientCLI::doQuit(string cmd_argv[], int cmd_argc)
 {
     manager.disconnect();
@@ -164,6 +195,7 @@ void POP3ClientCLI::doHelp(string cmd_argv[], int cmd_argc)
     cout << "  login <IP> <user> <pass>  : Dang nhap vao may chu POP3 (cong 21)" << endl;
     cout << "  get                       : Lay danh sach cac thu CHUA DOC" << endl;
     cout << "  read <id>                 : Doc noi dung thu theo ID va danh dau da doc" << endl;
+    cout << "  dele <id>                 : Danh dau xoa thu theo ID tren server" << endl;
     cout << "  quit                      : Thoat chuong trinh va dong ket noi" << endl;
     cout << "  help                      : Hien thi tro giup nay" << endl;
 }

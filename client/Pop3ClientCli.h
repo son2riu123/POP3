@@ -20,6 +20,7 @@ private:
     void doLogin(string cmd_argv[], int cmd_argc);
     void doGet(string cmd_argv[], int cmd_argc);
     void doRead(string cmd_argv[], int cmd_argc);
+    void doDele(string cmd_argv[], int cmd_argc);
     void doQuit(string cmd_argv[], int cmd_argc);
     void doHelp(string cmd_argv[], int cmd_argc);
 };

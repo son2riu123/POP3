@@ -29,6 +29,7 @@ public:
     bool login(const string& ip, int port, const string& user, const string& pass);
     vector<EmailMeta> getUnreadMails();
     bool readMail(int mailId, string& content);
+    bool deleteMail(int mailId);
     void disconnect();
 
     bool isLoggedIn() { return authenticated && client.isConnected(); }

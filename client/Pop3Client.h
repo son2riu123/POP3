@@ -13,6 +13,7 @@ const string CMD_USER = "USER";
 const string CMD_PASS = "PASS";
 const string CMD_LIST = "LIST";
 const string CMD_RETR = "RETR";
+const string CMD_DELE = "DELE";
 const string CMD_QUIT = "QUIT";
 
 const string POP3_OK         = "+OK";
@@ -39,6 +40,7 @@ public:
     bool login(const string& username, const string& password);
     bool fetchMailList(vector<EmailMeta>& outList);
     bool fetchMailContent(int mailId, string& rawContent);
+    bool deleteMail(int mailId);
     bool quitSession();
 
     const string& getLastResponse() const { return lastResponse; }

@@ -25,6 +25,21 @@ set<int> MailboxManager::getDeletedMailIds(const string& baseDir, const string& 
     return readDeletedIdsUnsafe(baseDir, user);
 }
 
+bool MailboxManager::markMailDeleted(const string& baseDir, const string& user, int mailId) {
+    lock_guard<mutex> lock(mailMutex);
+    string mailPath = baseDir + "/" + user + "/" + to_string(mailId) + ".mail";
+    if (!fs::exists(mailPath)) return false;
+
+    set<int> deleted = readDeletedIdsUnsafe(baseDir, user);
+    if (deleted.find(mailId) != deleted.end()) return false;
+
+    string deletedPath = baseDir + "/" + user + "/deleted.txt";
+    ofstream f(deletedPath, ios::app);
+    if (!f.is_open()) return false;
+    f << mailId << "\n";
+    return true;
+}
+
 vector<EmailMeta> MailboxManager::getActiveMails(const string& baseDir, const string& user) {
     lock_guard<mutex> lock(mailMutex);
     vector<EmailMeta> activeMails;

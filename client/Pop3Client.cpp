@@ -199,6 +199,18 @@ bool POP3Client::fetchMailContent(int mailId, string& rawContent)
     return true;
 }
 
+bool POP3Client::deleteMail(int mailId)
+{
+    if (mailId <= 0)
+    {
+        lastResponse = "Mail ID khong hop le";
+        return false;
+    }
+
+    string line;
+    return sendCommand(CMD_DELE + " " + to_string(mailId), line) == 1;
+}
+
 bool POP3Client::quitSession()
 {
     if (!isConnected())

@@ -205,6 +205,49 @@ void POP3Session::doRetr(string cmd_argv[], int cmd_argc){
     }
 }
 
+// hàm DELE
+void POP3Session::doDele(string cmd_argv[], int cmd_argc)
+{
+    if (state != STATE_TRAN)
+    {
+        sendResponse("-ERR Vui long dang nhap truoc khi thuc hien lenh nay.");
+        return;
+    }
+
+    if (cmd_argc != 2)
+    {
+        sendResponse("-ERR Invalid command syntax");
+        return;
+    }
+
+    int mailId;
+    try
+    {
+        mailId = stoi(cmd_argv[1]);
+    }
+    catch (...)
+    {
+        sendResponse("-ERR Invalid mail id");
+        return;
+    }
+
+    POP3ServerConfig* cfg = getServerConfig();
+    if (mailbox == nullptr || cfg == nullptr)
+    {
+        sendResponse("-ERR Loi cau hinh hoac hop thu tren server.");
+        return;
+    }
+
+    if (mailbox->markMailDeleted(cfg->getMailBoxDir(), username, mailId))
+    {
+        sendResponse("+OK message " + to_string(mailId) + " marked for deletion");
+    }
+    else
+    {
+        sendResponse("-ERR Khong tim thay hoac mail da bi danh dau xoa: " + to_string(mailId));
+    }
+}
+
 //hàm QUIT
 void POP3Session::doQuit(string cmd_argv[], int cmd_argc)
 {
