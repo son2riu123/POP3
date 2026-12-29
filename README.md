@@ -76,7 +76,7 @@ Di chuyển vào thư mục `server/` và chạy:
 - **Windows (MinGW):**
   ```powershell
   cd server
-  mingw32-make
+   
   ```
 - **Linux / macOS:**
   ```bash
